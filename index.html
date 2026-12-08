@@ -1,0 +1,268 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maria Email Swap</title>
+
+<style>
+:root{--bg:#f4f4f2;--fg:#1b1b1b;--muted:#666;--card:#fff;--line:#ddd;--del-bg:#fde2df;--del-fg:#8a1c12;--ins-bg:#dcf3dc;--ins-fg:#14501a;--code:#eee}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding-block:32px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:40px 0 4px}
+.meta{color:var(--muted);font-size:13px;margin:0 0 12px;max-width:80ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid>*{min-width:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.col h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.mail{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px;font-family:Arial,Helvetica,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+del{background:var(--del-bg);color:var(--del-fg);text-decoration:line-through}
+ins{background:var(--ins-bg);color:var(--ins-fg);text-decoration:none}
+.v,code{font-family:Menlo,monospace;font-size:12px;background:var(--code);padding:1px 4px;border-radius:3px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.live{color:#8a1c12;font-weight:600}
+</style></head><body>
+<div class="wrap">
+
+<h1>Every email that uses Maria's name: before and after</h1>
+<p class="meta">All decisions closed as of Dec 8. Red = removed, green = new. Everything else stays word for word. Maria is replaced by Hannah, and the 90 second video is removed. Senders stay as they are: support@ for the welcome, "2 questions" and survey; Hannah for "Featured?". Nothing here is live yet. Sources: Nisarg's Oct 19 handover list, the backend code on master (checked today), and every Postmark template (all 196 searched by Benny today on the development server; production can't be reached).</p>
+
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Email</th><th>Where Maria is</th><th>Sending today?</th><th>From today → after</th><th>Where to change it</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>"Hey!" welcome</td><td>Intro line + sign-off</td><td class="live">Yes, every sign-up (~17,900 / 30 days)</td><td>support@ (no change)</td><td>Postmark <code>user-welcome</code></td></tr>
+<tr><td>2</td><td>Welcome intro lines in the code</td><td>"I'm Maria, Benable's Community Lead", 2 versions</td><td>Built for every welcome; the live template doesn't show them today</td><td>(part of #1)</td><td><code>onboarding_mailer.rb:29-30, 40-41</code></td></tr>
+<tr><td>3</td><td>"Featured?" (nothing added #2)</td><td>Sign-off in the plain-text version (HTML says Hannah)</td><td class="live">Yes (~5,400 / 30 days)</td><td>Hannah → Hannah</td><td>Postmark <code>user-onboarding-no-recs-added-2</code></td></tr>
+<tr><td>4</td><td>"Don't miss out on your IG Feature!"</td><td>Sign-off "Maria, Head of Content"</td><td>Listed as a standard notification in the code; no recent sends found</td><td>none (no change)</td><td>Postmark <code>dont-miss-ig-feature</code></td></tr>
+<tr><td>5</td><td>"2 questions" (nothing added, day 60)</td><td>Sign-off</td><td>No sends since Mar 2024</td><td>support@ (no change)</td><td>Postmark <code>user-onboarding-no-recs-added-final</code></td></tr>
+<tr><td>6</td><td>"Your thoughts?" (survey)</td><td>Sign-off</td><td>No sends since Mar 2024</td><td>support@ (no change)</td><td>Postmark <code>user-onboarding-survey</code></td></tr>
+<tr><td>7</td><td>"Let's make this a friend thing"</td><td>Sender "Maria Bowe &lt;maria.bowe@&gt;" + sign-off</td><td>No, nothing in the code calls it</td><td>Maria Bowe → support@</td><td>Postmark <code>one-off-lets-make-this-a-friend-thing</code> + <code>user_mailer.rb:651-652</code></td></tr>
+</tbody></table></div>
+
+<h2>1. "Hey!" (welcome email)</h2>
+<p class="meta">Live template text (plain-text version). <span class="v">{{…}}</span> are filled in by the code.</p>
+<div class="grid">
+<div class="col"><h3>Before</h3><div class="mail">From: support@benable.com (no display name)
+
+Hi {{name}},
+
+So {{glad_text}}, the best way to create beautiful shareable lists of things you recommend. {{signed_up_text}}
+
+<del>I'm Maria, Benable's Community lead. Here's a 90 second video overview of Benable (https://www.youtube.com/watch?v=Uqm9-mqyuDc).</del>
+
+The best way to see how Benable works is to add something you recommend to a draft list (e.g. a neighborhood restaurant, local professional, or product you like). Type in a few keywords, then Benable automatically scans the web to pull in photos and all the relevant info. {{prize_text}}
+
+Use this private link to instantly login to your Benable account and add something to a list: {{action_url}}
+
+For more info check out our faq ( https://benable.com/get-started/faq ) or tutorial videos (https://www.youtube.com/playlist?list=PL6tHtHtVDwJsxtrfmClNDp1_L0-yZ_hUJ).
+
+{{core users only: Let me know what you think, thanks!}}
+<del>Maria</del>
+
+P.S. 90% of Benable creators use our iOS app. Download the app: {{app_url}} to use Benable even faster and on the go!</div></div>
+<div class="col"><h3>After</h3><div class="mail">From: support@benable.com (no display name)
+
+Hi {{name}},
+
+So {{glad_text}}, the best way to create beautiful shareable lists of things you recommend. {{signed_up_text}}
+
+<ins>I'm Hannah from Benable.</ins>
+
+The best way to see how Benable works is to add something you recommend to a draft list (e.g. a neighborhood restaurant, local professional, or product you like). Type in a few keywords, then Benable automatically scans the web to pull in photos and all the relevant info. {{prize_text}}
+
+Use this private link to instantly login to your Benable account and add something to a list: {{action_url}}
+
+For more info check out our faq ( https://benable.com/get-started/faq ) or tutorial videos (https://www.youtube.com/playlist?list=PL6tHtHtVDwJsxtrfmClNDp1_L0-yZ_hUJ).
+
+{{core users only: Let me know what you think, thanks!}}
+<ins>Hannah</ins>
+
+P.S. 90% of Benable creators use our iOS app. Download the app: {{app_url}} to use Benable even faster and on the go!</div></div>
+</div>
+<p class="meta">The HTML version has the same lines plus a video thumbnail image linking to YouTube. Remove the thumbnail too.</p>
+
+<h2>2. Welcome intro lines in the code</h2>
+<p class="meta"><code>app/mailers/onboarding_mailer.rb</code>, still on master today. The live template doesn't print these, but they'd reappear if anyone used them, so change them too. The default line also points to a 40 second Instagram reel (a different video); decided Dec 8 to remove it too, so the welcome has no videos.</p>
+<div class="grid">
+<div class="col"><h3>Before</h3><div class="mail">Default (lines 29-30):
+<del>I’m Maria, Benable’s Community Lead. Take a look at this 40 second Instagram reel ( https://www.instagram.com/reel/CV0vHKCFVGs/ ) for a quick intro to Benable</del>
+
+If a Benable employee invited them (lines 40-41):
+<del>I’m Maria, Benable’s Community Lead,</del> and I can answer any questions you have</div></div>
+<div class="col"><h3>After</h3><div class="mail">Default (lines 29-30):
+<ins>I’m Hannah from Benable.</ins>
+
+If a Benable employee invited them (lines 40-41):
+<ins>I’m Hannah from Benable,</ins> and I can answer any questions you have</div></div>
+</div>
+
+<h2>3. "Featured?" (nothing added #2, days 14 to 18)</h2>
+<p class="meta">Already sent from Hannah. The HTML version already signs "Hannah"; only the plain-text version still says Maria. After this, both match.</p>
+<div class="grid">
+<div class="col"><h3>Before</h3><div class="mail">From: Hannah Stevens (via Benable) &lt;hannah.stevens@benable.com&gt;
+
+Hi {{name}},
+
+If we can make it happen in the next 10 days, we’d love to Feature you on Benable if you’re interested! It’s a great way for people to discover you, so let us know asap.
+
+As a reminder, Benable makes it easy to create beautiful lists of things you want to keep track of or recommend to others. Things like products you love, professionals you trust, things to do in the area - you can add anything to a Benable list. Just type in a few keywords and Benable scans the web to pull in all the info for you - so easy!
+
+If you need a quick refresher, here’s a 40 second Instagram Reel. And you can browse some of the trending public lists on Benable here (lists can be private too).
+
+Click this private link to login to your account and try adding something (e.g. a local restaurant, a product, a vendor, etc): {{action_url}}
+
+Thanks!
+<del>Maria</del>
+
+PS: And let us know if you’re interested in being featured in the next 10 days</div></div>
+<div class="col"><h3>After</h3><div class="mail">From: Hannah Stevens (via Benable) &lt;hannah.stevens@benable.com&gt;
+
+Hi {{name}},
+
+If we can make it happen in the next 10 days, we’d love to Feature you on Benable if you’re interested! It’s a great way for people to discover you, so let us know asap.
+
+As a reminder, Benable makes it easy to create beautiful lists of things you want to keep track of or recommend to others. Things like products you love, professionals you trust, things to do in the area - you can add anything to a Benable list. Just type in a few keywords and Benable scans the web to pull in all the info for you - so easy!
+
+If you need a quick refresher, here’s a 40 second Instagram Reel. And you can browse some of the trending public lists on Benable here (lists can be private too).
+
+Click this private link to login to your account and try adding something (e.g. a local restaurant, a product, a vendor, etc): {{action_url}}
+
+Thanks!
+<ins>Hannah</ins>
+
+PS: And let us know if you’re interested in being featured in the next 10 days</div></div>
+</div>
+
+<h2>4. "Don't miss out on your IG Feature!"</h2>
+<p class="meta">The code only lists it as an in-app notification; no code sends it as an email, so it has no sender today.</p>
+<div class="grid">
+<div class="col"><h3>Before</h3><div class="mail">From: not set anywhere in the code (see note)
+
+Hey {{name}},
+
+Hope you’re doing great! Do you follow us (@Benable_HQ) on Instagram and TikTok yet? If you follow us, you might one day see yourself in one of our posts!
+
+We've been posting a lot recently, sharing tons of cool stuff, from behind-the-scenes looks to awesome community highlights. So make sure to follow us on IG and TikTok to see what’s trending, get product updates, see who else is in the Benable community, and maybe even get featured!
+
+Best,
+<del>Maria</del>
+<del>Head of Content</del>
+Benable</div></div>
+<div class="col"><h3>After</h3><div class="mail">From: not set (no change)
+
+Hey {{name}},
+
+Hope you’re doing great! Do you follow us (@Benable_HQ) on Instagram and TikTok yet? If you follow us, you might one day see yourself in one of our posts!
+
+We've been posting a lot recently, sharing tons of cool stuff, from behind-the-scenes looks to awesome community highlights. So make sure to follow us on IG and TikTok to see what’s trending, get product updates, see who else is in the Benable community, and maybe even get featured!
+
+Best,
+<ins>Hannah</ins>
+Benable</div></div>
+</div>
+
+<h2>5. "2 questions" (nothing added, day 60)</h2>
+<div class="grid">
+<div class="col"><h3>Before</h3><div class="mail">From: support@benable.com (no display name)
+
+Hi {{name}},
+
+It’s SUPER helpful for our small founding team at Benable to get feedback when people aren't interested in the site. Would you mind sharing even just a sentence or two on what’s kept Benable from being useful to you? Or just fill out this 2 question survey ( https://form.jotform.com/220245860244147 ).
+
+I won’t email you about the survey again, but can’t tell you how much we appreciate it!
+
+Best,
+<del>Maria</del></div></div>
+<div class="col"><h3>After</h3><div class="mail">From: support@benable.com (no display name)
+
+Hi {{name}},
+
+It’s SUPER helpful for our small founding team at Benable to get feedback when people aren't interested in the site. Would you mind sharing even just a sentence or two on what’s kept Benable from being useful to you? Or just fill out this 2 question survey ( https://form.jotform.com/220245860244147 ).
+
+I won’t email you about the survey again, but can’t tell you how much we appreciate it!
+
+Best,
+<ins>Hannah</ins></div></div>
+</div>
+
+<h2>6. "Your thoughts?" (survey)</h2>
+<div class="grid">
+<div class="col"><h3>Before</h3><div class="mail">From: support@benable.com (no display name)
+
+Hi {{name}},
+
+I’m writing because we’d LOVE your super quick input on Benable. Could you please answer this 3min quiz for us ( https://form.jotform.com/211596641070150 ), so we can capture your feedback? Your answers go straight to Benable's founder Tony and he reads every single one, the same day!
+
+And let me know if there’s anything else I can help with. Thanks!
+
+Best,
+<del>Maria</del></div></div>
+<div class="col"><h3>After</h3><div class="mail">From: support@benable.com (no display name)
+
+Hi {{name}},
+
+I’m writing because we’d LOVE your super quick input on Benable. Could you please answer this 3min quiz for us ( https://form.jotform.com/211596641070150 ), so we can capture your feedback? Your answers go straight to Benable's founder Tony and he reads every single one, the same day!
+
+And let me know if there’s anything else I can help with. Thanks!
+
+Best,
+<ins>Hannah</ins></div></div>
+</div>
+
+<h2>7. "Let's make this a friend thing"</h2>
+<p class="meta">Nothing calls it today. Decided Dec 8: keep it, switch the sender to support@ and sign it Hannah. Sender is in <code>user_mailer.rb:651-652</code>.</p>
+<div class="grid">
+<div class="col"><h3>Before</h3><div class="mail">From: <del>Maria Bowe &lt;maria.bowe@benable.com&gt;</del>
+
+Hey {{name}},
+
+Hope you’ve been well!! We were talking about your Benable profile in our team meeting earlier today, and we’d really love to see more people like you on Benable! I’ve been especially loving your {{list_or_rec}}.
+
+We’re inviting a select group of our top creators (yes, you’re on that list!) to help us grow Benable in a meaningful way. Do you have a friend or fellow creator who loves sharing great recs as much as you do? Invite them with your unique link, and they’ll instantly be part of our tight-knit community.
+
+We’re being really intentional about who joins, and we trust your taste 100%! Plus, you’ll earn extra bonuses (up to 30%!!) on top of your commissions when friends sign up and start recommending.
+
+I wanted to make it super easy for you so just copy & paste the below link!
+
+{{invite_url}}
+
+Thanks for being such a huge part of Benable, and would love to hear how you’ve been!
+
+Best,
+<del>Maria</del></div></div>
+<div class="col"><h3>After</h3><div class="mail">From: <ins>support@benable.com</ins>
+
+Hey {{name}},
+
+Hope you’ve been well!! We were talking about your Benable profile in our team meeting earlier today, and we’d really love to see more people like you on Benable! I’ve been especially loving your {{list_or_rec}}.
+
+We’re inviting a select group of our top creators (yes, you’re on that list!) to help us grow Benable in a meaningful way. Do you have a friend or fellow creator who loves sharing great recs as much as you do? Invite them with your unique link, and they’ll instantly be part of our tight-knit community.
+
+We’re being really intentional about who joins, and we trust your taste 100%! Plus, you’ll earn extra bonuses (up to 30%!!) on top of your commissions when friends sign up and start recommending.
+
+I wanted to make it super easy for you so just copy & paste the below link!
+
+{{invite_url}}
+
+Thanks for being such a huge part of Benable, and would love to hear how you’ve been!
+
+Best,
+<ins>Hannah</ins></div></div>
+</div>
+
+<h2>Senders</h2>
+<p class="meta">Decided Dec 8: senders stay as they are, so no code change is needed for them. The welcome, "2 questions" and survey keep coming from support@benable.com (replies to support@) and are signed Hannah. "Featured?" keeps coming from Hannah Stevens (via Benable). The only sender that changes is the unused "friend thing" email (Maria Bowe → support@).</p>
+
+<h2>Not Maria, left as is</h2>
+<p class="meta">"How Can We Help?" says "our Community team" (no name). The Editorial Collective page no longer mentions her (checked today).</p>
+
+<h2>Before you ship: 3 checks only someone with production Postmark can do</h2>
+<p class="meta">Everything above comes from the code on master and the development Postmark server, which is all we can reach. Production could differ.<br>
+1. In production Postmark → Templates, search for "Maria". Expect the 6 templates above (#1, #3 to #7). Anything else gets the same swap.<br>
+2. Check both the HTML and the plain-text version of each one. Dev showed "Featured?" with Maria only in the text version.<br>
+3. In Postmark → Sender Signatures, check whether maria.bowe@benable.com is still listed.</p>
+
+</div>
+</html>
+
